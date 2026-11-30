@@ -18,6 +18,12 @@ type SortDirection = "asc" | "desc";
 
 const planlamaCollator = new Intl.Collator("tr-TR", { numeric: true, sensitivity: "base" });
 
+function parseShortPlan(planText: string): { dayMonth: string; time: string } | null {
+  const m = String(planText || "").match(/(\d{1,2}\.\d{1,2})(?:\.\d{2,4})?\s+(\d{2}:\d{2})/);
+  if (!m) return null;
+  return { dayMonth: m[1], time: m[2] };
+}
+
 const FILTER_SECTIONS = [
   { id: "Kuzey-Güney_Planlı", title: "Kuzey - Güney Planlı Geçişler (Karadeniz ➡️ Marmara)", direction: "Kuzey" },
   { id: "Kuzey-Güney_Hazır", title: "Kuzey - Güney Geçişe Hazır", direction: "Kuzey" },
@@ -197,7 +203,7 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
         </div>
       </div>
 
-      <main className="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+      <main className="max-w-6xl w-full mx-auto px-2 sm:px-4 py-4 sm:py-6 flex-1">
         {/* Update timestamp */}
         {trafficData?.lastUpdate && (
           <div className="flex items-center justify-end text-xs text-slate-500 mb-4 font-mono">
@@ -294,41 +300,10 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
                   </h2>
 
                   {isOpen && (
-                    <div id={panelId} className="table-container">
-                      <div className="mobile-sort-bar items-center justify-between gap-2 px-4 py-2 bg-slate-100 border-b border-slate-200 text-xs">
-                        <span className="font-semibold text-slate-600">Sıralama:</span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleSort(section.id, section.title, "planlama", sortedShips.length)}
-                            aria-pressed={sort.column === "planlama"}
-                            className={`px-2.5 py-1.5 min-h-7 rounded border font-semibold cursor-pointer transition ${
-                              sort.column === "planlama"
-                                ? "bg-slate-800 text-white border-slate-800"
-                                : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                            }`}
-                          >
-                            Planlama
-                            {sort.column === "planlama" && (
-                              <span aria-hidden="true"> {sort.direction === "asc" ? "🔼" : "🔽"}</span>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleSort(section.id, section.title, "boy", sortedShips.length)}
-                            aria-pressed={sort.column === "boy"}
-                            className={`px-2.5 py-1.5 min-h-7 rounded border font-semibold cursor-pointer transition ${
-                              sort.column === "boy"
-                                ? "bg-slate-800 text-white border-slate-800"
-                                : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-                            }`}
-                          >
-                            Boy (m)
-                            {sort.column === "boy" && (
-                              <span aria-hidden="true"> {sort.direction === "asc" ? "🔼" : "🔽"}</span>
-                            )}
-                          </button>
-                        </div>
+                    <div id={panelId}>
+                      <div className="md:hidden px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+                        <span>Tüm sütunlar için yana kaydırın</span>
+                        <span className="font-mono" aria-hidden="true">← →</span>
                       </div>
 
                       <div
@@ -343,38 +318,41 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
                           </caption>
                           <thead className="bg-slate-800 text-white font-semibold uppercase tracking-wider">
                             <tr>
-                              <th scope="col" aria-sort={planlamaSortAttr} className="p-0">
+                              <th scope="col" aria-sort={planlamaSortAttr} className="p-0 whitespace-nowrap">
                                 <button
                                   type="button"
                                   onClick={() => handleSort(section.id, section.title, "planlama", sortedShips.length)}
                                   aria-description="Sıralanabilir"
-                                  className="w-full py-3 px-4 flex items-center gap-1 hover:bg-slate-700 cursor-pointer select-none uppercase tracking-wider font-semibold text-left"
+                                  title="Planlama"
+                                  className="w-full py-2 px-2 md:py-3 md:px-4 flex items-center gap-1 hover:bg-slate-700 cursor-pointer select-none uppercase tracking-wider font-semibold text-left whitespace-nowrap"
                                 >
-                                  <span>Planlama</span>
+                                  <span className="md:hidden">Plan</span>
+                                  <span className="hidden md:inline">Planlama</span>
                                   {sort.column === "planlama" && (
                                     <span aria-hidden="true">{sort.direction === "asc" ? "🔼" : "🔽"}</span>
                                   )}
                                 </button>
                               </th>
-                              <th scope="col" className="py-3 px-4">Gemi Adı</th>
-                              <th scope="col" aria-sort={boySortAttr} className="p-0 text-right">
+                              <th scope="col" className="py-2 px-2 md:py-3 md:px-4 whitespace-nowrap sticky left-0 z-30 bg-slate-800 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.3)] md:static md:z-auto md:shadow-none">Gemi Adı</th>
+                              <th scope="col" aria-sort={boySortAttr} className="p-0 text-right whitespace-nowrap">
                                 <button
                                   type="button"
                                   onClick={() => handleSort(section.id, section.title, "boy", sortedShips.length)}
                                   aria-description="Sıralanabilir"
-                                  className="w-full py-3 px-4 flex items-center justify-end gap-1 hover:bg-slate-700 cursor-pointer select-none uppercase tracking-wider font-semibold"
+                                  className="w-full py-2 px-2 md:py-3 md:px-4 flex items-center justify-end gap-1 hover:bg-slate-700 cursor-pointer select-none uppercase tracking-wider font-semibold whitespace-nowrap"
                                 >
-                                  <span>Boy (m)</span>
+                                  <span className="md:hidden">Boy</span>
+                                  <span className="hidden md:inline">Boy (m)</span>
                                   {sort.column === "boy" && (
                                     <span aria-hidden="true">{sort.direction === "asc" ? "🔼" : "🔽"}</span>
                                   )}
                                 </button>
                               </th>
-                              <th scope="col" className="py-3 px-4">Gemi Tipi</th>
-                              <th scope="col" className="py-3 px-4 text-center">Kılavuz</th>
-                              <th scope="col" className="py-3 px-4 text-center">Römorkör</th>
-                              <th scope="col" className="py-3 px-4">SP2</th>
-                              <th scope="col" className="py-3 px-4">SP1</th>
+                              <th scope="col" className="py-2 px-2 md:py-3 md:px-4 whitespace-nowrap">Gemi Tipi</th>
+                              <th scope="col" className="py-2 px-2 md:py-3 md:px-4 whitespace-nowrap text-center">Kılavuz</th>
+                              <th scope="col" className="py-2 px-2 md:py-3 md:px-4 whitespace-nowrap text-center">Römorkör</th>
+                              <th scope="col" className="py-2 px-2 md:py-3 md:px-4 whitespace-nowrap">SP2</th>
+                              <th scope="col" className="py-2 px-2 md:py-3 md:px-4 whitespace-nowrap">SP1</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -387,18 +365,37 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
                             ) : (
                               sortedShips.map((ship, idx) => {
                                 const isDaytime = isDaytimeOnly(ship);
+                                const shortPlan = parseShortPlan(ship.planlama);
                                 return (
                                   <tr
                                     key={idx}
-                                    className={`hover:bg-slate-50 transition-colors ${
-                                      isDaytime ? "is-daytime bg-amber-50/70 hover:bg-amber-100/70" : ""
+                                    className={`group transition-colors ${
+                                      isDaytime ? "is-daytime bg-amber-50 hover:bg-amber-100" : "bg-white hover:bg-slate-50"
                                     }`}
                                   >
-                                    <td className="py-2.5 px-4 font-mono font-medium text-slate-700">
-                                      {ship.planlama || "-"}
+                                    <td
+                                      className="py-1.5 px-2 md:py-2.5 md:px-4 font-mono font-medium text-slate-700 whitespace-nowrap align-middle"
+                                      title={ship.planlama || undefined}
+                                    >
+                                      {shortPlan ? (
+                                        <>
+                                          <span className="md:hidden block leading-tight">
+                                            <span className="block font-bold text-slate-800">{shortPlan.time}</span>
+                                            <span className="block text-[10px] text-slate-500">{shortPlan.dayMonth}</span>
+                                          </span>
+                                          <span className="hidden md:inline">{ship.planlama}</span>
+                                        </>
+                                      ) : (
+                                        ship.planlama || "-"
+                                      )}
                                     </td>
-                                    <th scope="row" className="py-2.5 px-4 font-bold text-slate-900 text-left">
-                                      <span className="inline-flex items-center flex-wrap gap-1.5 justify-end sm:justify-start">
+                                    <th
+                                      scope="row"
+                                      className={`py-1.5 px-2 md:py-2.5 md:px-4 font-bold text-slate-900 text-left whitespace-nowrap align-middle sticky left-0 z-10 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.12)] md:static md:z-auto md:shadow-none ${
+                                        isDaytime ? "bg-amber-50 group-hover:bg-amber-100" : "bg-white group-hover:bg-slate-50"
+                                      }`}
+                                    >
+                                      <span className="inline-flex items-center gap-1.5">
                                         <span>{ship.gemiAdi}</span>
                                         {isDaytime && (
                                           <span
@@ -410,11 +407,11 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
                                         )}
                                       </span>
                                     </th>
-                                    <td className="py-2.5 px-4 text-right font-mono font-semibold text-slate-800">
+                                    <td className="py-1.5 px-2 md:py-2.5 md:px-4 text-right font-mono font-semibold text-slate-800 whitespace-nowrap align-middle">
                                       {ship.boy ? ship.boy.toFixed(2) : "-"}
                                     </td>
-                                    <td className="py-2.5 px-4 text-slate-600 font-medium">{ship.gemiTipi || "-"}</td>
-                                    <td className="py-2.5 px-4 text-center">
+                                    <td className="py-1.5 px-2 md:py-2.5 md:px-4 text-slate-600 font-medium whitespace-nowrap align-middle">{ship.gemiTipi || "-"}</td>
+                                    <td className="py-1.5 px-2 md:py-2.5 md:px-4 text-center whitespace-nowrap align-middle">
                                       {ship.kilavuz ? (
                                         <span className="bg-emerald-100 text-emerald-800 text-[0.75rem] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
                                           <span aria-hidden="true">✅ </span>Evet
@@ -425,7 +422,7 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
                                         </span>
                                       )}
                                     </td>
-                                    <td className="py-2.5 px-4 text-center">
+                                    <td className="py-1.5 px-2 md:py-2.5 md:px-4 text-center whitespace-nowrap align-middle">
                                       {ship.romorkor ? (
                                         <span className="bg-emerald-100 text-emerald-800 text-[0.75rem] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
                                           <span aria-hidden="true">✅ </span>Evet
@@ -436,8 +433,8 @@ export const RealTimeTrafficView: React.FC<RealTimeTrafficViewProps> = ({ onBack
                                         </span>
                                       )}
                                     </td>
-                                    <td className="py-2.5 px-4 text-slate-500 font-mono text-[0.75rem]">{ship.sp2 || "-"}</td>
-                                    <td className="py-2.5 px-4 text-slate-500 font-mono text-[0.75rem]">{ship.sp1 || "-"}</td>
+                                    <td className="py-1.5 px-2 md:py-2.5 md:px-4 text-slate-500 font-mono text-[0.75rem] whitespace-nowrap align-middle">{ship.sp2 || "-"}</td>
+                                    <td className="py-1.5 px-2 md:py-2.5 md:px-4 text-slate-500 font-mono text-[0.75rem] whitespace-nowrap align-middle">{ship.sp1 || "-"}</td>
                                   </tr>
                                 );
                               })

@@ -76,7 +76,7 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
 
     return (
       <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden mb-6">
-        <div className="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b border-slate-700 flex-wrap">
+        <div className="bg-slate-800 text-white px-3 sm:px-5 py-2.5 sm:py-3.5 flex items-center justify-between gap-3 border-b border-slate-700 flex-wrap">
           <div className="flex items-center gap-2">
             <Anchor
               className={`w-5 h-5 shrink-0 ${accentColor === "blue" ? "text-sky-400" : "text-emerald-400"}`}
@@ -91,77 +91,78 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
           </span>
         </div>
 
-        <div className="table-container">
-          <div tabIndex={0} role="region" aria-labelledby={captionId} className="table-wrapper">
-            <table className="responsive-table pilot-table w-full text-left text-xs">
-              <caption id={captionId} className="visually-hidden">
-                {title}
-              </caption>
-              <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-                <tr>
-                  <th scope="col" className="py-2.5 px-3 text-center w-16">No</th>
-                  <th scope="col" className="py-2.5 px-4 w-24">Zaman</th>
-                  <th scope="col" className="py-2.5 px-4">Gemi Adı</th>
-                  <th scope="col" className="py-2.5 px-4 text-right w-20">Boy (m)</th>
-                  <th scope="col" className="py-2.5 px-4">Gemi Tipi</th>
+        <div tabIndex={0} role="region" aria-labelledby={captionId} className="table-wrapper">
+          <table className="responsive-table pilot-table w-full text-left text-xs">
+            <caption id={captionId} className="visually-hidden">
+              {title}
+            </caption>
+            <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+              <tr>
+                <th scope="col" className="py-2 px-2 sm:py-2.5 sm:px-3 text-center whitespace-nowrap sm:w-16">No</th>
+                <th scope="col" className="py-2 px-2 sm:py-2.5 sm:px-4 whitespace-nowrap sm:w-24">Zaman</th>
+                <th scope="col" className="py-2 px-2 sm:py-2.5 sm:px-4 whitespace-nowrap">Gemi Adı</th>
+                <th scope="col" className="py-2 px-2 sm:py-2.5 sm:px-4 text-right whitespace-nowrap sm:w-20">
+                  <span className="sm:hidden">Boy</span>
+                  <span className="hidden sm:inline">Boy (m)</span>
+                </th>
+                <th scope="col" className="py-2 px-2 sm:py-2.5 sm:px-4 whitespace-nowrap">Gemi Tipi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(!ships || ships.length === 0) ? (
+                <tr className="empty-row">
+                  <td colSpan={5} className="py-8 text-center text-slate-500 italic">
+                    Planlı gemi bulunamadı.
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {(!ships || ships.length === 0) ? (
-                  <tr className="empty-row">
-                    <td colSpan={5} className="py-8 text-center text-slate-500 italic">
-                      Planlı gemi bulunamadı.
-                    </td>
-                  </tr>
-                ) : (
-                  ships.map((ship, index) => {
-                    const isPilotlu = !!ship.kilavuz;
-                    if (isPilotlu) pilotCounter++;
+              ) : (
+                ships.map((ship, index) => {
+                  const isPilotlu = !!ship.kilavuz;
+                  if (isPilotlu) pilotCounter++;
 
-                    return (
-                      <tr
-                        key={index}
-                        className={`hover:bg-slate-50 transition-colors ${
-                          isPilotlu ? "is-pilot bg-blue-50/25 font-semibold text-slate-900" : "text-slate-600"
-                        }`}
-                      >
-                        {/* No */}
-                        <td className="py-2.5 px-3 text-center">
-                          {isPilotlu ? (
-                            <span className="w-6 h-6 inline-flex items-center justify-center bg-blue-600 text-white rounded-full text-xs font-bold shadow-sm">
-                              {pilotCounter}
-                            </span>
-                          ) : (
-                            <span className="text-slate-400 font-bold text-sm">-</span>
-                          )}
-                        </td>
+                  return (
+                    <tr
+                      key={index}
+                      className={`hover:bg-slate-50 transition-colors ${
+                        isPilotlu ? "is-pilot bg-blue-50/40 font-semibold text-slate-900" : "bg-white text-slate-600"
+                      }`}
+                    >
+                      {/* No */}
+                      <td className="py-2 px-2 sm:py-2.5 sm:px-3 text-center whitespace-nowrap align-middle">
+                        {isPilotlu ? (
+                          <span className="w-5 h-5 sm:w-6 sm:h-6 inline-flex items-center justify-center bg-blue-600 text-white rounded-full text-xs font-bold shadow-sm">
+                            {pilotCounter}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 font-bold text-sm">-</span>
+                        )}
+                      </td>
 
-                        {/* Zaman */}
-                        <td className="py-2.5 px-4 font-mono font-bold text-slate-800">
-                          {formatPlanTime(ship.planlama)}
-                        </td>
+                      {/* Zaman */}
+                      <td className="py-2 px-2 sm:py-2.5 sm:px-4 font-mono font-bold text-slate-800 whitespace-nowrap align-middle">
+                        {formatPlanTime(ship.planlama)}
+                      </td>
 
-                        {/* Gemi Adı */}
-                        <th scope="row" className="py-2.5 px-4 font-bold text-slate-900 text-left">
-                          {ship.gemiAdi}
-                        </th>
+                      {/* Gemi Adı */}
+                      <th scope="row" className="py-2 px-2 sm:py-2.5 sm:px-4 font-bold text-slate-900 text-left whitespace-nowrap align-middle">
+                        {ship.gemiAdi}
+                      </th>
 
-                        {/* Boy */}
-                        <td className="py-2.5 px-4 text-right font-mono font-medium text-slate-700">
-                          {ship.boy ? Math.round(Number(ship.boy)) : "-"}
-                        </td>
+                      {/* Boy */}
+                      <td className="py-2 px-2 sm:py-2.5 sm:px-4 text-right font-mono font-medium text-slate-700 whitespace-nowrap align-middle">
+                        {ship.boy ? Math.round(Number(ship.boy)) : "-"}
+                      </td>
 
-                        {/* Tip */}
-                        <td className="py-2.5 px-4 text-slate-600 font-medium capitalize">
-                          {(ship.gemiTipi || "-").toLowerCase()}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                      {/* Tip */}
+                      <td className="py-2 px-2 sm:py-2.5 sm:px-4 text-slate-600 font-medium capitalize whitespace-nowrap align-middle">
+                        {(ship.gemiTipi || "-").toLowerCase()}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     );
@@ -199,7 +200,7 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
         </button>
       </div>
 
-      <main className="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+      <main className="max-w-5xl w-full mx-auto px-2 sm:px-4 py-4 sm:py-6 flex-1">
         {/* Update timestamp */}
         <div className="flex items-center justify-end text-xs text-slate-500 mb-3">
           {queueData?.lastUpdate && (
