@@ -46,15 +46,17 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-3 text-center sm:text-left">
           {showHomeButton && onHomeClick ? (
             <button
+              type="button"
               onClick={onHomeClick}
-              className="w-10 h-10 rounded-lg bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-sky-400 transition-colors cursor-pointer"
+              aria-label="Ana Menüye Dön"
+              className="min-w-10 min-h-10 rounded-lg bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-sky-400 transition-colors cursor-pointer shrink-0"
               title="Ana Menüye Dön"
             >
-              <Anchor className="w-5 h-5" />
+              <Anchor className="w-5 h-5" aria-hidden="true" />
             </button>
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 shrink-0">
-              <Anchor className="w-5 h-5" />
+            <div className="min-w-10 min-h-10 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 shrink-0">
+              <Anchor className="w-5 h-5" aria-hidden="true" />
             </div>
           )}
           <div>
@@ -66,12 +68,12 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Live Clock */}
         <div className="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3.5 py-1.5 rounded-lg text-xs">
-          <Clock className="w-4 h-4 text-sky-400 shrink-0" />
+          <Clock className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
           <div className="text-right">
             <div className="font-mono font-bold text-slate-200 text-sm">
               {timeStr || "--:--:--"}
             </div>
-            <div className="text-[10px] text-slate-400">{dateStr}</div>
+            <div className="text-xs text-slate-400">{dateStr}</div>
           </div>
         </div>
       </div>

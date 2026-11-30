@@ -5,6 +5,8 @@ import PilotQueueView from "./components/PilotQueueView";
 
 type CurrentView = "main" | "traffic" | "pilot-queue";
 
+const BASE_TITLE = "İstanbul Boğazı Trafik Bilgilendirme Ekranı";
+
 const App: React.FC = () => {
   const [view, setView] = useState<CurrentView>(() => {
     const hash = window.location.hash.replace("#", "");
@@ -25,6 +27,16 @@ const App: React.FC = () => {
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
+
+  useEffect(() => {
+    if (view === "traffic") {
+      document.title = `Anlık Gemi Sayıları | ${BASE_TITLE}`;
+    } else if (view === "pilot-queue") {
+      document.title = `Pilotlu Gemi Sıralaması | ${BASE_TITLE}`;
+    } else {
+      document.title = BASE_TITLE;
+    }
+  }, [view]);
 
   const navigateTo = (newView: CurrentView) => {
     setView(newView);

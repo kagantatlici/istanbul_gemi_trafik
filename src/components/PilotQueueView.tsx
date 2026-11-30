@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useId } from "react";
 import { ArrowLeft, RefreshCw, Anchor, AlertCircle, Info } from "lucide-react";
 import Header from "./Header";
 import { ShipData, PilotQueueResponse, fetchIstanbulPilotQueue } from "../services/kegmService";
@@ -41,6 +41,8 @@ function formatPlanDayLabel(planText: string): string {
 }
 
 export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
+  const baseId = useId();
+
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [queueData, setQueueData] = useState<PilotQueueResponse | null>(null);
@@ -63,93 +65,103 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
   }, [loadData]);
 
   const renderTable = (
+    tableKey: string,
     title: string,
     ships: ShipData[],
     accentColor: string = "blue"
   ) => {
     let pilotCounter = 0;
     const firstDay = ships && ships.length > 0 ? formatPlanDayLabel(ships[0].planlama) : "";
+    const captionId = `${baseId}-caption-${tableKey}`;
 
     return (
       <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden mb-6">
-        <div className="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-700">
+        <div className="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between gap-3 border-b border-slate-700 flex-wrap">
           <div className="flex items-center gap-2">
-            <Anchor className={`w-5 h-5 ${accentColor === "blue" ? "text-sky-400" : "text-emerald-400"}`} />
-            <h3 className="font-bold text-sm sm:text-base">
+            <Anchor
+              className={`w-5 h-5 shrink-0 ${accentColor === "blue" ? "text-sky-400" : "text-emerald-400"}`}
+              aria-hidden="true"
+            />
+            <h2 className="font-bold text-sm sm:text-base">
               {title} {firstDay && <span className="text-xs text-slate-300 font-normal">({firstDay})</span>}
-            </h3>
+            </h2>
           </div>
           <span className="text-xs bg-slate-700 text-slate-200 px-2.5 py-0.5 rounded-full font-semibold">
             {ships.filter((s) => s.kilavuz).length} Kılavuzlu / {ships.length} Toplam
           </span>
         </div>
 
-        <div tabIndex={0} role="region" aria-label={title} className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-              <tr>
-                <th scope="col" className="py-2.5 px-3 text-center w-16">No</th>
-                <th scope="col" className="py-2.5 px-4 w-24">Zaman</th>
-                <th scope="col" className="py-2.5 px-4">Gemi Adı</th>
-                <th scope="col" className="py-2.5 px-4 text-right w-20">Boy (m)</th>
-                <th scope="col" className="py-2.5 px-4">Gemi Tipi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {(!ships || ships.length === 0) ? (
+        <div className="table-container">
+          <div tabIndex={0} role="region" aria-labelledby={captionId} className="table-wrapper">
+            <table className="responsive-table pilot-table w-full text-left text-xs">
+              <caption id={captionId} className="visually-hidden">
+                {title}
+              </caption>
+              <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500 italic">
-                    Planlı gemi bulunamadı.
-                  </td>
+                  <th scope="col" className="py-2.5 px-3 text-center w-16">No</th>
+                  <th scope="col" className="py-2.5 px-4 w-24">Zaman</th>
+                  <th scope="col" className="py-2.5 px-4">Gemi Adı</th>
+                  <th scope="col" className="py-2.5 px-4 text-right w-20">Boy (m)</th>
+                  <th scope="col" className="py-2.5 px-4">Gemi Tipi</th>
                 </tr>
-              ) : (
-                ships.map((ship, index) => {
-                  const isPilotlu = !!ship.kilavuz;
-                  if (isPilotlu) pilotCounter++;
+              </thead>
+              <tbody>
+                {(!ships || ships.length === 0) ? (
+                  <tr className="empty-row">
+                    <td colSpan={5} className="py-8 text-center text-slate-500 italic">
+                      Planlı gemi bulunamadı.
+                    </td>
+                  </tr>
+                ) : (
+                  ships.map((ship, index) => {
+                    const isPilotlu = !!ship.kilavuz;
+                    if (isPilotlu) pilotCounter++;
 
-                  return (
-                    <tr
-                      key={index}
-                      className={`hover:bg-slate-50 transition-colors ${
-                        isPilotlu ? "bg-blue-50/25 font-semibold text-slate-900" : "text-slate-600"
-                      }`}
-                    >
-                      {/* No */}
-                      <td className="py-2.5 px-3 text-center">
-                        {isPilotlu ? (
-                          <span className="w-6 h-6 inline-flex items-center justify-center bg-blue-600 text-white rounded-full text-xs font-bold shadow-sm">
-                            {pilotCounter}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 font-bold text-sm">-</span>
-                        )}
-                      </td>
+                    return (
+                      <tr
+                        key={index}
+                        className={`hover:bg-slate-50 transition-colors ${
+                          isPilotlu ? "is-pilot bg-blue-50/25 font-semibold text-slate-900" : "text-slate-600"
+                        }`}
+                      >
+                        {/* No */}
+                        <td className="py-2.5 px-3 text-center">
+                          {isPilotlu ? (
+                            <span className="w-6 h-6 inline-flex items-center justify-center bg-blue-600 text-white rounded-full text-xs font-bold shadow-sm">
+                              {pilotCounter}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 font-bold text-sm">-</span>
+                          )}
+                        </td>
 
-                      {/* Zaman */}
-                      <td className="py-2.5 px-4 font-mono font-bold text-slate-800">
-                        {formatPlanTime(ship.planlama)}
-                      </td>
+                        {/* Zaman */}
+                        <td className="py-2.5 px-4 font-mono font-bold text-slate-800">
+                          {formatPlanTime(ship.planlama)}
+                        </td>
 
-                      {/* Gemi Adı */}
-                      <td className="py-2.5 px-4 font-bold text-slate-900">
-                        {ship.gemiAdi}
-                      </td>
+                        {/* Gemi Adı */}
+                        <th scope="row" className="py-2.5 px-4 font-bold text-slate-900 text-left">
+                          {ship.gemiAdi}
+                        </th>
 
-                      {/* Boy */}
-                      <td className="py-2.5 px-4 text-right font-mono font-medium text-slate-700">
-                        {ship.boy ? Math.round(Number(ship.boy)) : "-"}
-                      </td>
+                        {/* Boy */}
+                        <td className="py-2.5 px-4 text-right font-mono font-medium text-slate-700">
+                          {ship.boy ? Math.round(Number(ship.boy)) : "-"}
+                        </td>
 
-                      {/* Tip */}
-                      <td className="py-2.5 px-4 text-slate-600 font-medium capitalize">
-                        {(ship.gemiTipi || "-").toLowerCase()}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                        {/* Tip */}
+                        <td className="py-2.5 px-4 text-slate-600 font-medium capitalize">
+                          {(ship.gemiTipi || "-").toLowerCase()}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     );
@@ -166,20 +178,23 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
       {/* Action Toolbar */}
       <div className="max-w-5xl w-full mx-auto px-4 py-4 flex items-center justify-between gap-3 border-b border-slate-200">
         <button
+          type="button"
           onClick={onBack}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 min-h-9 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Ana Ekrana Dön
         </button>
 
         <button
+          type="button"
           onClick={loadData}
           disabled={loading}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+          aria-busy={loading}
+          className="flex items-center gap-1.5 px-3.5 py-2 min-h-9 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
           title="Listeyi Yenile"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           <span>Yenile</span>
         </button>
       </div>
@@ -196,7 +211,7 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
 
         {/* Informative Note */}
         <div className="bg-sky-50 border border-sky-200 text-sky-900 rounded-lg px-4 py-2.5 mb-5 text-xs flex items-center gap-2 shadow-sm">
-          <Info className="w-4 h-4 text-sky-600 shrink-0" />
+          <Info className="w-4 h-4 text-sky-600 shrink-0" aria-hidden="true" />
           <span>
             <strong>Not:</strong> Numaralandırılmış gemiler <strong>Kılavuzlu</strong>, <strong>"-"</strong> işareti olanlar <strong>Kılavuzsuz</strong> gemileri belirtmektedir.
           </span>
@@ -204,22 +219,23 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
 
         {/* Loading Spinner */}
         {loading && !queueData && (
-          <div className="py-20 text-center">
-            <RefreshCw className="w-10 h-10 text-blue-600 animate-spin mx-auto mb-3" />
+          <div className="py-20 text-center" role="status">
+            <RefreshCw className="w-10 h-10 text-blue-600 animate-spin mx-auto mb-3" aria-hidden="true" />
             <p className="text-slate-600 font-semibold text-sm">İstanbul pilot sırası yükleniyor...</p>
           </div>
         )}
 
         {/* Error Alert */}
         {error && (
-          <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 mb-6 text-rose-800 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          <div role="alert" className="bg-rose-50 border border-rose-200 rounded-xl p-4 mb-6 text-rose-800 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h4 className="font-bold text-sm">Liste Yüklenemedi</h4>
+              <h2 className="font-bold text-sm">Liste Yüklenemedi</h2>
               <p className="text-xs mt-1">{error}</p>
               <button
+                type="button"
                 onClick={loadData}
-                className="mt-2 text-xs font-semibold bg-rose-600 text-white px-3 py-1 rounded hover:bg-rose-700"
+                className="mt-2 text-xs font-semibold bg-rose-600 text-white px-3 py-1.5 rounded hover:bg-rose-700 cursor-pointer"
               >
                 Yeniden Dene
               </button>
@@ -231,6 +247,7 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
           <>
             {/* Kuzeyden (Karadeniz -> Marmara / Türkeli Girişi) */}
             {renderTable(
+              "kuzeyden",
               "KUZEYDEN (Karadeniz ➡️ Marmara - Türkeli Girişi)",
               queueData.kuzeyden || [],
               "blue"
@@ -238,6 +255,7 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
 
             {/* Güneyden (Marmara -> Karadeniz / Ahırkapı Girişi) */}
             {renderTable(
+              "guneyden",
               "GÜNEYDEN (Marmara ➡️ Karadeniz - Ahırkapı Girişi)",
               queueData.guneyden || [],
               "emerald"

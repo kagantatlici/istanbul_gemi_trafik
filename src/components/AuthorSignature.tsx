@@ -14,6 +14,7 @@ export const AuthorSignature: React.FC<{ className?: string }> = ({
 
   return (
     <span
+      aria-hidden={faded}
       className={`text-xs italic font-medium transition-opacity duration-[2000ms] ease-in-out select-none ${
         faded ? "opacity-0 pointer-events-none" : "opacity-75"
       } ${className}`}
