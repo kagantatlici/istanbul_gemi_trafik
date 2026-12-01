@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/trafik", "destination": "/index.html" },
+    { "source": "/trafik/", "destination": "/index.html" },
+    { "source": "/pilot-sira", "destination": "/index.html" },
+    { "source": "/pilot-sira/", "destination": "/index.html" }
+  ]
+}

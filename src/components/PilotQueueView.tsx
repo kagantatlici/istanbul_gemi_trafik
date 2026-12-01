@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback, useId } from "react";
-import { ArrowLeft, RefreshCw, Anchor, AlertCircle, Info } from "lucide-react";
+import { ArrowLeft, RefreshCw, Anchor, AlertCircle, Info, Pin } from "lucide-react";
 import Header from "./Header";
 import { ShipData, PilotQueueResponse, fetchIstanbulPilotQueue } from "../services/kegmService";
 
 interface PilotQueueViewProps {
   onBack: () => void;
+  isDefaultView: boolean;
+  onToggleDefaultView: () => void;
 }
 
 const MONTH_NAMES = [
@@ -40,7 +42,11 @@ function formatPlanDayLabel(planText: string): string {
   return parts ? `${parts.day} ${parts.monthName}` : "";
 }
 
-export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
+export const PilotQueueView: React.FC<PilotQueueViewProps> = ({
+  onBack,
+  isDefaultView,
+  onToggleDefaultView,
+}) => {
   const baseId = useId();
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -177,7 +183,7 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
       />
 
       {/* Action Toolbar */}
-      <div className="max-w-5xl w-full mx-auto px-4 py-4 flex items-center justify-between gap-3 border-b border-slate-200">
+      <div className="max-w-5xl w-full mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
         <button
           type="button"
           onClick={onBack}
@@ -187,17 +193,34 @@ export const PilotQueueView: React.FC<PilotQueueViewProps> = ({ onBack }) => {
           Ana Ekrana Dön
         </button>
 
-        <button
-          type="button"
-          onClick={loadData}
-          disabled={loading}
-          aria-busy={loading}
-          className="flex items-center gap-1.5 px-3.5 py-2 min-h-9 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
-          title="Listeyi Yenile"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
-          <span>Yenile</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleDefaultView}
+            aria-pressed={isDefaultView}
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-9 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0 ${
+              isDefaultView
+                ? "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
+                : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+            }`}
+            title={isDefaultView ? "Varsayılan açılış ekranını kaldır" : "Bu sayfayı varsayılan açılış ekranı yap"}
+          >
+            <Pin className={`w-3.5 h-3.5 ${isDefaultView ? "fill-amber-500 text-amber-700" : ""}`} aria-hidden="true" />
+            <span>{isDefaultView ? "Açılış ekranı" : "Açılış ekranı yap"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={loadData}
+            disabled={loading}
+            aria-busy={loading}
+            className="flex items-center gap-1.5 px-3.5 py-2 min-h-9 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+            title="Listeyi Yenile"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+            <span>Yenile</span>
+          </button>
+        </div>
       </div>
 
       <main className="max-w-5xl w-full mx-auto px-2 sm:px-4 py-4 sm:py-6 flex-1">

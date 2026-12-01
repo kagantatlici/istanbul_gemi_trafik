@@ -4,11 +4,15 @@ import AuthorSignature from "./AuthorSignature";
 interface MainScreenProps {
   onNavigateTraffic: () => void;
   onNavigatePilotQueue: () => void;
+  defaultView: "traffic" | "pilot-queue" | null;
+  onClearDefaultView: () => void;
 }
 
 export const MainScreen: React.FC<MainScreenProps> = ({
   onNavigateTraffic,
   onNavigatePilotQueue,
+  defaultView,
+  onClearDefaultView,
 }) => {
   return (
     <div className="min-h-screen bg-[#f9fafb]">
@@ -39,6 +43,24 @@ export const MainScreen: React.FC<MainScreenProps> = ({
           <span aria-hidden="true">🇵🇱</span>
           <span>Pilotlu Gemi Sıralaması</span>
         </button>
+
+        {defaultView && (
+          <div className="w-full max-w-[22rem] mt-2 px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-center justify-between gap-2">
+            <span>
+              Açılış ekranı:{" "}
+              <strong>
+                {defaultView === "traffic" ? "Anlık Gemi Sayıları" : "Pilotlu Gemi Sıralaması"}
+              </strong>
+            </span>
+            <button
+              type="button"
+              onClick={onClearDefaultView}
+              className="text-xs font-semibold text-amber-900 underline hover:text-amber-700 cursor-pointer shrink-0"
+            >
+              Kaldır
+            </button>
+          </div>
+        )}
       </main>
     </div>
   );
